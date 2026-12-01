@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local Wrangler testing ONLY. NEVER commit .dev.vars to Git.
+# In production, set these as Encrypted Secrets in Cloudflare Pages -> Settings -> Variables and Secrets.
+
+GOOGLE_CLIENT_ID=your-google-oauth-web-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+OWNER_EMAIL=your-owner-google-email@gmail.com
+SESSION_SECRET=replace-with-random-64-hex-char-secret
+APP_ORIGIN=http://localhost:8788
+# Optional Cloudflare Turnstile keys (free tier)
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=

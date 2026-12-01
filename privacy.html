@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Rogaistudio</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f1a1c; color: #eef2ee; line-height: 1.65; }
+    main { max-width: 820px; margin: 0 auto; padding: 56px 24px 80px; }
+    a { color: #7fb3a8; }
+    h1 { font-size: 2.1rem; margin-bottom: 8px; }
+    h2 { font-size: 1.2rem; margin-top: 28px; color: #d9b38c; }
+    .note { padding: 14px 16px; border-radius: 12px; background: rgba(217,179,140,0.12); border: 1px solid rgba(217,179,140,0.3); font-size: 0.9rem; margin: 18px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/">&larr; Back to Rogaistudio</a></p>
+    <h1>Privacy Policy (Draft)</h1>
+    <p><strong>Version:</strong> 2026-12-01 &bull; <strong>Contact:</strong> [OWNER_CONTACT_EMAIL_PLACEHOLDER]</p>
+    <div class="note"><strong>Draft Notice:</strong> Replace contact placeholders and have this policy reviewed for your jurisdiction before public launch.</div>
+    <h2>1. Information Collected via Google Sign-In</h2>
+    <p>When you sign in with Google, Rogaistudio requests only the minimal OpenID Connect scopes (<code>openid</code>, <code>email</code>, <code>profile</code>). We store your immutable Google subject ID (<code>sub</code>), verified email address, display name, and profile avatar URL in our Cloudflare D1 database to maintain your account, credit ledger, promo redemptions, and Terms acceptance record. We never ask for or see your Google password.</p>
+    <h2>2. Necessary Authentication Cookies</h2>
+    <p>We use strictly necessary <code>HttpOnly</code>, <code>Secure</code> cookies (<code>__Host-rogai_session</code> and short-lived <code>__Host-rogai_oauth</code>) to keep you signed in securely across visits. We do not store authentication tokens in <code>localStorage</code>.</p>
+    <h2>3. Prompts, Uploaded Images &amp; External AI Providers</h2>
+    <p>When you run a generation, your prompt and any uploaded reference image are transmitted to the external AI provider you selected—specifically <strong>Hugging Face Spaces</strong>, <strong>AI Horde</strong>, or <strong>Cloudflare Workers AI</strong>. Each external provider operates under its own privacy and data-retention policies, which are separate from Rogaistudio. Rogaistudio does not permanently store your uploaded images or raw prompts in our database; we record only non-sensitive job metadata (model ID, status, and credits charged) in <code>generation_jobs</code>.</p>
+    <h2>4. Security &amp; Account Deletion</h2>
+    <p>We use server-side session hashing, parameterized database queries, HTTPS, and Content Security Policy headers. While we apply defense-in-depth practices, no online service can guarantee absolute security. To request account deletion, email [OWNER_CONTACT_EMAIL_PLACEHOLDER] from your registered Google address.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rivalogaistudio (Rogaistudio) — Calm Open-Source AI Video &amp; Image Studio</title>
+  <meta name="description" content="rivalogaistudio (Rogaistudio) is a calm creative studio for open-source AI video and image generation. Switch between Wan 2.2, LTX-Video, Qwen-Image, and FLUX with 200 free starter credits." />
+  <meta property="og:title" content="rivalogaistudio — Open-Source AI Video & Image Studio" />
+  <meta property="og:description" content="Generate cinema-grade AI videos and images with top open-source models including Wan 2.2, LTX-Video, Qwen-Image, and FLUX. Start free with 200 credits." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
+  <style>
+    :root {
+      --bg-alabaster: #0f1a1c;
+      --bg-mist: #142326;
+      --bg-deep: #0b1315;
+      --bg-card-dark: #162528;
+      --ink-dark: #eef2ee;
+      --ink-muted: #9db5b0;
+      --ink-light: #f2f5f2;
+      --ink-light-muted: #9db5b0;
+      --sage: #7fb3a8;
+      --sage-soft: rgba(127, 179, 168, 0.16);
+      --accent: #d9b38c;
+      --accent-soft: rgba(217, 179, 140, 0.16);
+      --border-light: rgba(188, 218, 212, 0.14);
+      --border-dark: rgba(188, 218, 212, 0.14);
+      --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      background-color: var(--bg-alabaster);
+      color: var(--ink-dark);
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-alabaster);
+      background-image:
+        radial-gradient(circle at 16% 10%, rgba(76, 134, 126, 0.18), transparent 44%),
+        radial-gradient(circle at 84% 72%, rgba(217, 179, 140, 0.10), transparent 42%);
+      background-attachment: fixed;
+      color: var(--ink-dark);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.7s ease, color 0.7s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--sage);
+      outline-offset: 3px;
+    }
+
+    /* Modern Top Scroll Progress Bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #7fb3a8, #d9b38c);
+      transform-origin: left center;
+      transform: scaleX(0);
+      z-index: 99;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Subtle Film Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Custom Desktop Cursor */
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--sage);
+      pointer-events: none;
+      z-index: 95;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+      transition: opacity 0.25s ease, width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo), background-color 0.25s ease;
+      mix-blend-mode: screen;
+    }
+    .cursor-dot.visible { opacity: 0.75; }
+    .cursor-dot.hovering {
+      width: 42px;
+      height: 42px;
+      background: rgba(63, 99, 92, 0.22);
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor-dot { display: none !important; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      padding: 18px 0;
+      transition: background-color 0.35s ease, backdrop-filter 0.35s ease, padding 0.35s ease, border-color 0.35s ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.scrolled {
+      padding: 12px 0;
+      background: rgba(15, 26, 28, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: var(--border-light);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-size: 1.15rem;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a {
+      position: relative;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover { color: var(--ink-dark); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .credit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(24, 41, 44, 0.78);
+      border: 1px solid var(--border-light);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      transition: transform 0.25s var(--ease-out-expo), border-color 0.25s ease;
+    }
+
+    .credit-pill:hover {
+      border-color: var(--sage);
+      transform: translateY(-1px);
+    }
+
+    .credit-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: transform 0.3s var(--ease-out-expo), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .btn-primary {
+      background: #dce8e4;
+      color: #0e191b;
+    }
+
+    .btn-primary:hover {
+      background: #7fb3a8;
+      color: #0b1416;
+      box-shadow: 0 10px 28px rgba(127, 179, 168, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(24, 41, 44, 0.55);
+      color: var(--ink-dark);
+      border: 1px solid rgba(188, 218, 212, 0.24);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(127, 179, 168, 0.16);
+      border-color: var(--sage);
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 0.83rem;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      align-items: center;
+      justify-content: center;
+      background: rgba(24, 41, 44, 0.8);
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 68px;
+      left: 16px;
+      right: 16px;
+      z-index: 59;
+      background: rgba(18, 31, 34, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(24, 33, 32, 0.14);
+    }
+    .mobile-drawer.open { display: flex; }
+
+    /* Split text masks */
+    .split-wrap {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.06em;
+      margin-bottom: -0.06em;
+    }
+    .split-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* 1. Hero Section */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+      overflow: hidden;
+    }
+
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .hero-orb-1 {
+      width: 420px;
+      height: 420px;
+      background: rgba(63, 99, 92, 0.16);
+      top: 10%;
+      right: 6%;
+    }
+
+    .hero-orb-2 {
+      width: 340px;
+      height: 340px;
+      background: rgba(184, 125, 75, 0.13);
+      bottom: 8%;
+      left: 4%;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sage);
+      margin-bottom: 20px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--sage);
+    }
+
+    .hero-title {
+      font-size: clamp(2.85rem, 6.2vw, 5.4rem);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: var(--ink-dark);
+      margin-bottom: 24px;
+    }
+
+    .serif-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--sage);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 1.4vw, 1.18rem);
+      color: var(--ink-muted);
+      max-width: 540px;
+      margin-bottom: 34px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-visual-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      background: rgba(22, 37, 40, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(188, 218, 212, 0.16);
+      padding: 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.32);
+      will-change: transform;
+    }
+
+    .hero-svg-stage {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, #1b2827 0%, #2b403c 55%, #46635c 100%);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-visual-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-visual-meta strong {
+      color: var(--ink-dark);
+      font-weight: 600;
+    }
+
+    /* 2. Infinite Marquee Band */
+    .marquee-wrap {
+      overflow: hidden;
+      padding: 26px 0;
+      background: var(--bg-deep);
+      color: var(--ink-light);
+      transform: rotate(-1.2deg) scale(1.03);
+      margin: 24px 0 40px;
+      border-top: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 36px;
+      will-change: transform;
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 36px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      color: #e6e2d8;
+    }
+
+    .marquee-dot {
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+
+    /* 3. Story / About Section */
+    .story-section {
+      padding: 110px 0 90px;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .story-paragraph {
+      font-size: clamp(1.55rem, 2.7vw, 2.35rem);
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      color: var(--ink-dark);
+      margin-bottom: 36px;
+    }
+
+    .story-word {
+      display: inline-block;
+      opacity: 0.24;
+      transition: opacity 0.25s ease;
+    }
+
+    .story-word.lit {
+      opacity: 1;
+    }
+
+    .counters-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-light);
+      margin-bottom: 34px;
+    }
+
+    .counter-val {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 4vw, 3.3rem);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--sage);
+    }
+
+    .counter-label {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .story-art-frame {
+      border-radius: var(--radius-xl);
+      background: var(--bg-mist);
+      border: 1px solid var(--border-light);
+      padding: 28px;
+      overflow: hidden;
+      clip-path: inset(0 round 28px);
+    }
+
+    /* 4. Top Models Showcase */
+    .models-section {
+      padding: 96px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 44px;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+
+    .section-desc {
+      max-width: 440px;
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .model-showcase-card {
+      background: rgba(22, 37, 40, 0.74);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s ease, border-color 0.25s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .model-showcase-card:hover {
+      border-color: rgba(63, 99, 92, 0.45);
+      box-shadow: 0 24px 50px rgba(24, 33, 32, 0.08);
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-video { background: rgba(127, 179, 168, 0.16); color: #a7d5cb; }
+    .badge-image { background: rgba(217, 179, 140, 0.16); color: #ebd0b3; }
+    .badge-license { background: rgba(242, 245, 242, 0.07); color: var(--ink-muted); }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .card-text {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+      gap: 10px;
+    }
+
+    .credit-price {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink-dark);
+    }
+
+    /* 5. Sticky Stacked Workflow Cards */
+    .workflow-section {
+      padding: 96px 0 110px;
+    }
+
+    .stack-container {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: relative;
+    }
+
+    .stack-card {
+      position: sticky;
+      top: 96px;
+      border-radius: var(--radius-xl);
+      padding: 44px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: center;
+      border: 1px solid var(--border-light);
+      transform-origin: top center;
+      will-change: transform, filter;
+      box-shadow: 0 24px 60px rgba(24, 33, 32, 0.07);
+    }
+
+    .stack-card-1 { background: #162629; color: var(--ink-dark); }
+    .stack-card-2 { background: #1a2d30; color: var(--ink-dark); top: 112px; }
+    .stack-card-3 { background: #122022; color: var(--ink-light); border-color: var(--border-dark); top: 128px; }
+
+    .stack-num {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-style: italic;
+      opacity: 0.7;
+      margin-bottom: 12px;
+    }
+
+    .stack-card h3 {
+      font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .stack-card p {
+      font-size: 0.98rem;
+      opacity: 0.82;
+      max-width: 500px;
+      margin-bottom: 24px;
+    }
+
+    /* 6. THE INTERACTIVE GENERATOR STUDIO */
+    .studio-section {
+      padding: 100px 0 110px;
+      background: var(--bg-deep);
+      color: var(--ink-light);
+      position: relative;
+    }
+
+    .studio-shell {
+      border-radius: var(--radius-xl);
+      background: var(--bg-card-dark);
+      border: 1px solid var(--border-dark);
+      overflow: hidden;
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.35);
+    }
+
+    .studio-topbar {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border-dark);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(15, 22, 21, 0.65);
+    }
+
+    /* Two primary sections: Video & Image */
+    .section-switcher {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(243, 240, 232, 0.06);
+      border: 1px solid var(--border-dark);
+      gap: 4px;
+    }
+
+    .switch-tab {
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-light-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .switch-tab.active {
+      background: #dce8e4;
+      color: #0d181a;
+    }
+
+    .studio-account-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .studio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(243, 240, 232, 0.07);
+      border: 1px solid var(--border-dark);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-light);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .studio-chip:hover {
+      border-color: rgba(243, 240, 232, 0.3);
+      background: rgba(243, 240, 232, 0.11);
+    }
+
+    .studio-body {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Mode Selector + Gemini-style Model Picker Row */
+    .studio-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(243, 240, 232, 0.05);
+      border: 1px solid var(--border-dark);
+      color: var(--ink-light-muted);
+      transition: all 0.2s ease;
+    }
+
+    .mode-pill.active {
+      background: rgba(63, 99, 92, 0.38);
+      border-color: #6b9e93;
+      color: #ffffff;
+    }
+
+    /* Gemini-style Model Dropdown */
+    .model-picker-wrap {
+      position: relative;
+    }
+
+    .model-picker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(243, 240, 232, 0.08);
+      border: 1px solid rgba(243, 240, 232, 0.18);
+      color: var(--ink-light);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .model-picker-btn:hover {
+      background: rgba(243, 240, 232, 0.13);
+      border-color: rgba(243, 240, 232, 0.35);
+    }
+
+    .model-cost-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(184, 125, 75, 0.22);
+      color: #f0c9a3;
+      font-weight: 600;
+    }
+
+    .dropdown-search-wrap {
+      position: sticky;
+      top: -8px;
+      background: #142224;
+      padding: 6px 4px 8px;
+      border-bottom: 1px solid rgba(188, 218, 212, 0.12);
+      margin-bottom: 4px;
+      z-index: 2;
+    }
+
+    .dropdown-search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(188, 218, 212, 0.2);
+      background: #0d1719;
+      color: #eef2ee;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .dropdown-search-input:focus {
+      border-color: #7fb3a8;
+    }
+
+    .showcase-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .showcase-search-input {
+      width: min(320px, 100%);
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(188, 218, 212, 0.22);
+      background: rgba(22, 37, 40, 0.78);
+      color: #eef2ee;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .showcase-search-input:focus {
+      border-color: #7fb3a8;
+    }
+
+    .model-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(380px, calc(100vw - 64px));
+      max-height: 360px;
+      overflow-y: auto;
+      background: #142224;
+      border: 1px solid rgba(188, 218, 212, 0.18);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .model-dropdown.open { display: flex; }
+
+    .model-option {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 0.2s ease;
+    }
+
+    .model-option:hover { background: rgba(243, 240, 232, 0.07); }
+    .model-option.selected {
+      background: rgba(63, 99, 92, 0.28);
+      border: 1px solid rgba(107, 158, 147, 0.45);
+    }
+
+    .model-opt-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-light);
+    }
+
+    .model-opt-meta {
+      font-size: 0.74rem;
+      color: var(--ink-light-muted);
+      margin-top: 2px;
+    }
+
+    /* Reference Image Dropzone (for I2V / I2I) */
+    .ref-upload-box {
+      display: none;
+      border: 1px dashed rgba(243, 240, 232, 0.25);
+      border-radius: 16px;
+      padding: 16px 20px;
+      background: rgba(15, 22, 21, 0.45);
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .ref-upload-box.visible { display: flex; }
+
+    .ref-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ref-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-dark);
+      display: none;
+    }
+    .ref-thumb.visible { display: block; }
+
+    /* Prompt Composer */
+    .prompt-composer {
+      border-radius: 20px;
+      background: #121a19;
+      border: 1px solid rgba(243, 240, 232, 0.14);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease;
+    }
+
+    .prompt-composer:focus-within {
+      border-color: #6b9e93;
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--ink-light);
+    }
+
+    .prompt-textarea::placeholder {
+      color: #6f827e;
+    }
+
+    .prompt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(243, 240, 232, 0.08);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      font-size: 0.74rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(243, 240, 232, 0.06);
+      color: var(--ink-light-muted);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .preset-chip:hover {
+      background: rgba(243, 240, 232, 0.12);
+      color: var(--ink-light);
+    }
+
+    .btn-generate {
+      background: #dce8e4;
+      color: #0d181a;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.25s var(--ease-out-expo), background-color 0.25s ease;
+    }
+
+    .btn-generate:hover {
+      background: #dce8e5;
+      transform: translateY(-1px);
+    }
+
+    /* Live Output Stage */
+    .output-stage {
+      border-radius: 18px;
+      background: #101716;
+      border: 1px solid var(--border-dark);
+      overflow: hidden;
+    }
+
+    .output-stage-header {
+      padding: 12px 18px;
+      background: rgba(243, 240, 232, 0.04);
+      border-bottom: 1px solid var(--border-dark);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-light-muted);
+    }
+
+    .output-locked-state {
+      padding: 54px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .output-locked-state h4 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink-light);
+    }
+
+    .output-locked-state p {
+      font-size: 0.86rem;
+      color: var(--ink-light-muted);
+      max-width: 460px;
+    }
+
+    .live-frame-wrap {
+      display: none;
+      flex-direction: column;
+    }
+
+    .live-frame-wrap.active { display: flex; }
+
+    .live-prompt-banner {
+      padding: 12px 18px;
+      background: rgba(63, 99, 92, 0.2);
+      border-bottom: 1px solid rgba(107, 158, 147, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .result-canvas {
+      min-height: 360px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #0d1517;
+      text-align: center;
+    }
+
+    .result-media-img {
+      max-width: 100%;
+      max-height: 540px;
+      border-radius: 14px;
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: block;
+    }
+
+    .result-media-video {
+      width: 100%;
+      max-width: 720px;
+      max-height: 520px;
+      border-radius: 14px;
+      border: 1px solid var(--border-dark);
+      background: #000;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .gen-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(127, 179, 168, 0.25);
+      border-top-color: #7fb3a8;
+      border-radius: 50%;
+      animation: rogaiSpin 0.9s linear infinite;
+    }
+
+    @keyframes rogaiSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .session-history {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .session-history.has-items { display: flex; }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-pill {
+      font-size: 0.76rem;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(243, 240, 232, 0.05);
+      border: 1px solid var(--border-dark);
+      color: var(--ink-light-muted);
+    }
+
+    /* 7. Testimonials & FAQ */
+    .testimonials-section {
+      padding: 100px 0 60px;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .quote-card {
+      background: rgba(22, 37, 40, 0.68);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .quote-text {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      line-height: 1.4;
+      color: var(--ink-dark);
+    }
+
+    .quote-author {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .quote-author strong {
+      display: block;
+      color: var(--ink-dark);
+      font-weight: 600;
+    }
+
+    .faq-section {
+      padding: 50px 0 96px;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 820px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      background: rgba(22, 37, 40, 0.66);
+      overflow: hidden;
+    }
+
+    .faq-btn {
+      width: 100%;
+      padding: 18px 22px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .faq-panel {
+      display: none;
+      padding: 0 22px 18px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .faq-item.open .faq-panel { display: block; }
+    .faq-item.open .faq-plus { transform: rotate(45deg); }
+    .faq-plus { transition: transform 0.25s ease; font-size: 1.25rem; color: var(--sage); }
+
+    /* 8. Closing CTA & Footer with Rising Watermark */
+    .site-footer {
+      background: var(--bg-deep);
+      color: var(--ink-light);
+      padding: 96px 0 36px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .footer-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .footer-cta h2 {
+      font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      max-width: 660px;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 28px 0 20px;
+      font-size: 0.84rem;
+      color: var(--ink-light-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a:hover { color: var(--ink-light); }
+
+    .watermark-wrap {
+      overflow: hidden;
+      margin-top: 12px;
+      user-select: none;
+    }
+
+    .footer-watermark {
+      font-size: clamp(3.4rem, 13vw, 11.5rem);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.88;
+      text-align: center;
+      color: rgba(243, 240, 232, 0.07);
+      will-change: transform, opacity;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(12, 18, 17, 0.68);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      background: #152427;
+      color: var(--ink-dark);
+      border: 1px solid var(--border-light);
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(242, 245, 242, 0.08);
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .modal-card h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink-dark);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(188, 218, 212, 0.22);
+      background: #0d1719;
+      color: #eef2ee;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--sage);
+    }
+
+    .form-msg {
+      display: none;
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .form-msg.error {
+      display: block;
+      background: rgba(225, 90, 90, 0.15);
+      color: #f8b4b4;
+      border: 1px solid rgba(225, 90, 90, 0.32);
+    }
+    .form-msg.success {
+      display: block;
+      background: rgba(74, 222, 128, 0.14);
+      color: #a7f3d0;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .promo-callout {
+      background: rgba(127, 179, 168, 0.11);
+      border: 1px solid rgba(127, 179, 168, 0.22);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .promo-callout strong { color: var(--ink-dark); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 98;
+      background: var(--bg-deep);
+      color: var(--ink-light);
+      border: 1px solid var(--border-dark);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s var(--ease-out-expo), opacity 0.25s ease;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .hero-grid, .story-grid, .stack-card {
+        grid-template-columns: 1fr;
+      }
+      .showcase-grid, .testimonials-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stack-card { padding: 32px; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .nav-links, .header-desktop-only { display: none; }
+      .mobile-menu-btn { display: inline-flex; min-width: 42px; min-height: 42px; }
+      .site-header { padding: 12px 0; }
+      .brand-lockup { font-size: 1.02rem; gap: 6px; }
+      .brand-tag { font-size: 0.65rem; padding: 2px 7px; }
+
+      .hero { min-height: auto; padding: 94px 0 52px; }
+      .hero-grid { gap: 28px; }
+      .hero-title { font-size: clamp(2.3rem, 10vw, 3.3rem); margin-bottom: 16px; }
+      .hero-sub { font-size: 0.95rem; margin-bottom: 24px; }
+      .hero-visual-card { padding: 16px; border-radius: 20px; }
+      .hero-orb-1 { width: 240px; height: 240px; }
+      .hero-orb-2 { width: 200px; height: 200px; }
+
+      .marquee-wrap { transform: none; margin: 12px 0 24px; padding: 18px 0; }
+      .marquee-item { font-size: 0.88rem; gap: 24px; }
+
+      .story-section, .models-section, .workflow-section, .studio-section, .testimonials-section {
+        padding: 64px 0;
+      }
+      .story-grid { gap: 32px; }
+      .story-paragraph { font-size: 1.32rem; margin-bottom: 26px; }
+      .story-art-frame { padding: 16px; border-radius: 20px; }
+      .counters-row { grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 20px; margin-bottom: 24px; }
+      .counter-val { font-size: 2rem; }
+      .counter-label { font-size: 0.74rem; }
+
+      .section-head { margin-bottom: 28px; }
+      .section-title { font-size: clamp(1.75rem, 7.5vw, 2.3rem); }
+      .showcase-grid, .testimonials-grid { grid-template-columns: 1fr; gap: 14px; }
+      .model-showcase-card { padding: 20px; }
+
+      /* Disable awkward sticky overlap on small screens */
+      .stack-container { gap: 16px; }
+      .stack-card {
+        position: relative !important;
+        top: auto !important;
+        padding: 24px 20px;
+        gap: 20px;
+        border-radius: 20px;
+      }
+      .stack-card svg { max-height: 155px; }
+
+      /* Mobile-first Studio layout */
+      .studio-shell { border-radius: 20px; }
+      .studio-topbar { padding: 14px 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .section-switcher { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .switch-tab { justify-content: center; padding: 11px 12px; min-height: 44px; }
+      .studio-account-bar { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .studio-chip { justify-content: center; padding: 10px 10px; font-size: 0.76rem; min-height: 40px; text-align: center; }
+
+      .studio-body { padding: 16px; gap: 16px; }
+      .studio-controls-row { flex-direction: column; align-items: stretch; gap: 12px; }
+      .mode-pills { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .mode-pill { text-align: center; padding: 10px 12px; min-height: 42px; }
+      #showcaseFilters { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      #showcaseFilters .mode-pill { flex: 0 0 auto; white-space: nowrap; }
+
+      .model-picker-wrap { width: 100%; }
+      .model-picker-btn { width: 100%; justify-content: space-between; min-height: 46px; padding: 11px 14px; }
+      .model-dropdown { left: 0; right: 0; width: 100%; max-height: 52vh; }
+
+      .prompt-composer { padding: 14px; border-radius: 16px; }
+      .prompt-textarea { min-height: 104px; font-size: 16px; }
+      .prompt-toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .btn-generate { width: 100%; justify-content: center; min-height: 48px; font-size: 0.94rem; }
+
+      .output-stage-header { padding: 12px 14px; }
+      .output-locked-state { padding: 36px 16px; }
+      .live-prompt-banner { padding: 12px 14px; flex-direction: column; align-items: stretch; }
+      .result-canvas { min-height: 280px; padding: 16px; }
+
+      .quote-card { padding: 22px; }
+      .quote-text { font-size: 1.15rem; }
+      .faq-btn { padding: 16px 18px; font-size: 0.92rem; }
+      .faq-panel { padding: 0 18px 16px; }
+
+      .site-footer { padding: 64px 0 28px; }
+      .footer-cta { padding-bottom: 36px; }
+      .footer-watermark { font-size: clamp(2.4rem, 13.5vw, 4.2rem); }
+
+      /* Mobile bottom-sheet modals & centered toast */
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-card {
+        max-width: 100%;
+        border-radius: 24px 24px 0 0;
+        padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+        max-height: 88vh;
+        overflow-y: auto;
+      }
+      .field-input { font-size: 16px; min-height: 46px; }
+      .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .brand-tag { display: none; }
+      .hero-cta-row { flex-direction: column; align-items: stretch; }
+      .hero-cta-row .btn { width: 100%; min-height: 48px; }
+      .header-actions .btn-sm { padding: 8px 12px; font-size: 0.78rem; }
+      .studio-account-bar { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .story-word { opacity: 1 !important; }
+    }
+  
+    /* --- ROG Chat AI Workspace (Gemini / Claude Style) --- */
+    .chat-studio-body { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px; }
+    .chat-topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-model-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chat-model-pill { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: #dce8e5; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+    .chat-model-pill:hover { border-color: rgba(127,179,168,0.55); background: rgba(127,179,168,0.1); }
+    .chat-model-pill.active { background: rgba(127,179,168,0.18); border-color: #7fb3a8; box-shadow: 0 0 0 1px rgba(127,179,168,0.35); }
+    .chat-model-pill strong { font-size: 0.84rem; color: #f5f3ee; }
+    .chat-model-pill span { font-size: 0.7rem; color: #9ebdb6; }
+    .chat-tools-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .chat-toggle-chip { padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: #dce8e5; cursor: pointer; }
+    .chat-toggle-chip.active { background: rgba(127,179,168,0.2); border-color: #7fb3a8; color: #eef2ee; }
+    .chat-messages { min-height: 360px; max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 18px; background: rgba(8,14,15,0.72); border: 1px solid rgba(255,255,255,0.09); }
+    .chat-empty-state { margin: auto; text-align: center; max-width: 580px; padding: 24px 12px; }
+    .chat-empty-state h3 { font-size: 1.25rem; color: #f5f3ee; margin-bottom: 8px; font-weight: 600; }
+    .chat-empty-state p { font-size: 0.86rem; color: #9ebdb6; margin-bottom: 18px; line-height: 1.55; }
+    .chat-starters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; text-align: left; }
+    .chat-starter-btn { padding: 11px 13px; border-radius: 13px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #dce8e5; font-size: 0.8rem; line-height: 1.4; cursor: pointer; text-align: left; transition: all 0.2s ease; }
+    .chat-starter-btn:hover { background: rgba(127,179,168,0.14); border-color: rgba(127,179,168,0.45); }
+    .chat-msg { display: flex; width: 100%; }
+    .chat-msg-user { justify-content: flex-end; }
+    .chat-msg-ai { justify-content: flex-start; }
+    .chat-bubble-user { max-width: 82%; padding: 12px 16px; border-radius: 16px 16px 4px 16px; background: rgba(127,179,168,0.2); border: 1px solid rgba(127,179,168,0.38); color: #f5f3ee; font-size: 0.9rem; line-height: 1.55; word-break: break-word; }
+    .chat-user-img { max-width: 220px; max-height: 180px; border-radius: 10px; display: block; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.2); }
+    .chat-bubble-ai { max-width: 92%; width: 100%; padding: 14px 18px; border-radius: 16px 16px 16px 4px; background: rgba(17,27,29,0.92); border: 1px solid rgba(255,255,255,0.1); color: #e8efec; font-size: 0.9rem; line-height: 1.62; }
+    .chat-ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .chat-model-badge { font-size: 0.75rem; font-weight: 700; color: #d9b38c; letter-spacing: 0.03em; }
+    .chat-thinking-row { display: flex; align-items: center; gap: 10px; color: #a8c7c0; font-size: 0.85rem; }
+    .chat-pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #7fb3a8; animation: chatPulse 1.1s infinite ease-in-out; flex-shrink: 0; }
+    @keyframes chatPulse { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.2); } }
+    .chat-research-box { margin-bottom: 12px; padding: 9px 12px; border-radius: 11px; background: rgba(127,179,168,0.08); border: 1px solid rgba(127,179,168,0.22); font-size: 0.78rem; color: #bcd4ce; }
+    .chat-research-box summary { cursor: pointer; font-weight: 600; color: #9fd0c6; }
+    .chat-steps-list { margin: 8px 0 6px 18px; padding: 0; display: flex; flex-direction: column; gap: 4px; color: #9ebdb6; }
+    .chat-sources-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chat-source-chip { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #dce8e5; font-size: 0.72rem; text-decoration: none; }
+    .chat-source-chip:hover { border-color: #7fb3a8; color: #ffffff; }
+    .chat-markdown .chat-p { margin: 0 0 10px; }
+    .chat-markdown .chat-p:last-child { margin-bottom: 0; }
+    .chat-markdown .chat-h { margin: 14px 0 6px; color: #f5f3ee; font-weight: 700; }
+    .chat-markdown .chat-list { margin: 6px 0 10px 20px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .chat-markdown .chat-quote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid #7fb3a8; background: rgba(127,179,168,0.08); border-radius: 0 8px 8px 0; color: #cde0db; }
+    .chat-markdown .chat-link { color: #7fb3a8; text-decoration: underline; }
+    .chat-markdown .chat-inline-code { padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.1); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84em; color: #f3dfc8; }
+    .chat-code-block { margin: 10px 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #070d0e; }
+    .chat-code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: rgba(255,255,255,0.05); font-size: 0.74rem; color: #9ebdb6; }
+    .chat-copy-code-btn { padding: 3px 9px; border-radius: 6px; background: rgba(127,179,168,0.2); border: 1px solid rgba(127,179,168,0.4); color: #eef2ee; font-size: 0.72rem; cursor: pointer; }
+    .chat-code-block pre { margin: 0; padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; line-height: 1.5; color: #e2f1ed; }
+    .chat-image-preview-wrap { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(127,179,168,0.12); border: 1px solid rgba(127,179,168,0.35); }
+    .chat-composer { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(12,21,23,0.92); border: 1px solid rgba(255,255,255,0.14); }
+    .chat-input { width: 100%; min-height: 44px; max-height: 160px; resize: none; background: transparent; border: none; outline: none; color: #f5f3ee; font-family: inherit; font-size: 0.92rem; line-height: 1.5; }
+    .chat-composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .chat-attach-actions { display: flex; gap: 8px; align-items: center; }
+    @media (max-width: 640px) { .chat-studio-body { padding: 14px; } .chat-messages { min-height: 300px; max-height: 440px; } }
+
+  </style>
+</head>
+<body>
+  <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header id="siteHeader" class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-lockup" aria-label="rivalogaistudio Home">
+        <span>rivalogaistudio</span>
+        <span class="brand-tag">Rogaistudio</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#story">About</a>
+        <a href="#models">Models</a>
+        <a href="#workflow">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/ROGai.apk" download="ROGai.apk" class="credit-pill header-desktop-only" style="text-decoration:none;border-color:rgba(127,179,168,0.45);color:#cfe6e0;">Get App (APK)</a>
+        <button id="headerAdminBtn" type="button" class="credit-pill header-desktop-only" style="display:none;border-color:rgba(217,179,140,0.45);color:#ebd0b3;">Admin</button>
+        <button id="headerCreditsBtn" type="button" class="credit-pill header-desktop-only" aria-label="View credits and promo codes">
+          <span class="credit-dot"></span>
+          <span id="headerCreditsText">Sign in • 200 Free</span>
+        </button>
+        <button id="headerGenerateBtn" type="button" class="btn btn-primary btn-sm magnetic" data-scroll-studio>
+          Let's Generate
+        </button>
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileDrawer" class="mobile-drawer" aria-label="Mobile menu">
+    <a href="#story" class="mobile-nav-link">About</a>
+    <a href="#models" class="mobile-nav-link">Top Models</a>
+    <a href="#workflow" class="mobile-nav-link">How it works</a>
+    <a href="#faq" class="mobile-nav-link">FAQ</a>
+    <button id="mobileCreditsBtn" type="button" class="btn btn-secondary btn-sm">Credits &amp; Promo Code</button>
+  </div>
+
+  <!-- 1. Full-Screen Hero -->
+  <section id="top" class="hero">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-orb hero-orb-1" data-parallax-mouse="24" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-2" data-parallax-mouse="-18" aria-hidden="true"></div>
+
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">Open-Source AI Studio</div>
+        <h1 class="hero-title" data-split="chars">
+          Quiet craft.<br />
+          <span class="serif-italic">Living</span> motion.
+        </h1>
+        <p class="hero-sub">
+          Rogaistudio brings the strongest open-source video and image models into one calm workspace. Pick a model, write your prompt, and create with 200 free starter credits.
+        </p>
+        <div class="hero-cta-row">
+          <button type="button" class="btn btn-primary magnetic" data-scroll-studio>
+            Let's Generate
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+          </button>
+          <a href="#models" class="btn btn-secondary magnetic">Explore Models</a>
+        </div>
+      </div>
+
+      <div class="hero-visual-card" data-parallax-mouse="14">
+        <div class="hero-svg-stage">
+          <svg viewBox="0 0 420 315" width="100%" height="100%" aria-label="Abstract generative motion ribbons illustration">
+            <defs>
+              <linearGradient id="ribbonA" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a8c7bf" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#d8b08c" stop-opacity="0.6" />
+              </linearGradient>
+              <linearGradient id="ribbonB" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f5f3ee" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#5e877e" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+            <circle cx="320" cy="78" r="64" fill="#d8b08c" opacity="0.22" />
+            <path d="M-20,235 C75,135 160,265 255,155 C325,75 375,130 445,80" fill="none" stroke="url(#ribbonA)" stroke-width="26" stroke-linecap="round" opacity="0.85" />
+            <path d="M-10,275 C95,180 185,295 295,190 C355,132 395,165 445,125" fill="none" stroke="url(#ribbonB)" stroke-width="10" stroke-linecap="round" />
+            <rect x="34" y="34" width="118" height="32" rx="16" fill="rgba(245,243,238,0.14)" stroke="rgba(245,243,238,0.28)" />
+            <text x="93" y="54" text-anchor="middle" fill="#f5f3ee" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Wan 2.2 • Qwen</text>
+            <rect x="252" y="242" width="136" height="40" rx="14" fill="rgba(16,23,22,0.72)" stroke="rgba(245,243,238,0.2)" />
+            <text x="320" y="266" text-anchor="middle" fill="#dce8e5" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">T2V • I2V • T2I • I2I</text>
+          </svg>
+        </div>
+        <div class="hero-visual-meta">
+          <span><strong>44 In-App Models</strong> Ready</span>
+          <span>4 – 35 Credits / Run</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Infinite Velocity Marquee -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div id="marqueeTrack" class="marquee-track">
+      <div class="marquee-item"><span>WAN 2.2 14B VIDEO</span><span class="marquee-dot">&#9670;</span><span>QWEN-IMAGE 2.1</span><span class="marquee-dot">&#9670;</span><span>FLUX.1 SCHNELL</span><span class="marquee-dot">&#9670;</span><span>LTX-VIDEO FAST</span><span class="marquee-dot">&#9670;</span><span>TEXT TO VIDEO</span><span class="marquee-dot">&#9670;</span><span>IMAGE TO VIDEO</span><span class="marquee-dot">&#9670;</span><span>200 FREE STARTER CREDITS</span><span class="marquee-dot">&#9670;</span></div>
+      <div class="marquee-item"><span>WAN 2.2 14B VIDEO</span><span class="marquee-dot">&#9670;</span><span>QWEN-IMAGE 2.1</span><span class="marquee-dot">&#9670;</span><span>FLUX.1 SCHNELL</span><span class="marquee-dot">&#9670;</span><span>LTX-VIDEO FAST</span><span class="marquee-dot">&#9670;</span><span>TEXT TO VIDEO</span><span class="marquee-dot">&#9670;</span><span>IMAGE TO VIDEO</span><span class="marquee-dot">&#9670;</span><span>200 FREE STARTER CREDITS</span><span class="marquee-dot">&#9670;</span></div>
+    </div>
+  </div>
+
+  <!-- 3. Story / Introduction Section -->
+  <section id="story" class="story-section" data-bg="#f5f3ee">
+    <div class="container story-grid">
+      <div>
+        <div class="eyebrow">Why Rogaistudio</div>
+        <p id="storyParagraph" class="story-paragraph">
+          Open-source AI moves fast, yet most tools feel cluttered and loud. rivalogaistudio gathers the best video and image models into one serene space. Sign in with Gmail, start with 200 free credits, and switch models in a single click.
+        </p>
+
+        <div class="counters-row">
+          <div>
+            <div class="counter-val" data-count="44">44</div>
+            <div class="counter-label">Curated AI Models</div>
+          </div>
+          <div>
+            <div class="counter-val" data-count="4">4</div>
+            <div class="counter-label">Generation Modes</div>
+          </div>
+          <div>
+            <div class="counter-val" data-count="200">200</div>
+            <div class="counter-label">Free Starter Credits</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary magnetic" data-scroll-studio>
+          Let's Generate
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        </button>
+      </div>
+
+      <div class="story-art-frame" data-parallax-scroll="36">
+        <svg viewBox="0 0 400 420" style="width: 100%; height: auto; display: block;" aria-label="Layered studio architecture visual">
+          <rect x="20" y="20" width="360" height="380" rx="24" fill="#182322" />
+          <circle cx="290" cy="110" r="88" fill="#3f635c" opacity="0.35" />
+          <circle cx="110" cy="310" r="72" fill="#b87d4b" opacity="0.24" />
+          <rect x="52" y="64" width="296" height="72" rx="16" fill="rgba(245,243,238,0.08)" stroke="rgba(245,243,238,0.16)" />
+          <text x="74" y="96" fill="#f5f3ee" font-size="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Video Engine • 15–30 Credits</text>
+          <text x="74" y="118" fill="#9eb0ac" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Wan 2.2 14B • Wan 2.1 I2V • LTX-Video</text>
+          <rect x="52" y="158" width="296" height="72" rx="16" fill="rgba(245,243,238,0.08)" stroke="rgba(245,243,238,0.16)" />
+          <text x="74" y="190" fill="#f5f3ee" font-size="14" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Image Engine • 5–20 Credits</text>
+          <text x="74" y="212" fill="#9eb0ac" font-size="11" font-family="Plus Jakarta Sans, sans-serif">FLUX.1 Schnell • Qwen-Image • Qwen Edit</text>
+          <rect x="52" y="252" width="296" height="96" rx="16" fill="rgba(184,125,75,0.14)" stroke="rgba(184,125,75,0.38)" />
+          <text x="74" y="286" fill="#f2d6ba" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="600">Rival OG Promo Credits</text>
+          <text x="74" y="310" fill="#d9e2df" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Redeem official codes from Rival OG</text>
+          <text x="74" y="328" fill="#d9e2df" font-size="11" font-family="Plus Jakarta Sans, sans-serif">Instagram &amp; YouTube channels.</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Top Models Showcase -->
+  <section id="models" class="models-section" data-bg="#ece8df">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Top Open-Source Lineup</div>
+          <h2 class="section-title" data-split="words">Built on <span class="serif-italic">verified</span> models.</h2>
+        </div>
+        <p class="section-desc">
+          Transparent server-verified pricing: Cloudflare Workers AI edge models cost 4 credits, ZeroGPU image models run 5–18 credits, and video engines scale from 15 to 35 credits.
+        </p>
+      </div>
+
+      <div class="showcase-toolbar">
+        <div id="showcaseFilters" class="mode-pills" role="tablist" aria-label="Filter showcase models">
+          <button type="button" class="mode-pill active showcase-filter-btn" data-sc-filter="all">All (44)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="t2v">Text to Video (9)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="i2v">Image to Video (10)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="t2i">Text to Image (18)</button>
+          <button type="button" class="mode-pill showcase-filter-btn" data-sc-filter="i2i">Image to Image (7)</button>
+        </div>
+        <input id="showcaseSearchInput" type="search" class="showcase-search-input" placeholder="Search 44 models (ROG Flash, Wan, Qwen, FLUX, LTX...)" aria-label="Search models" />
+      </div>
+      <div id="showcaseGrid" class="showcase-grid"></div>
+    </div>
+  </section>
+
+  <!-- 5. Sticky Stacked Cards (How It Works) -->
+  <section id="workflow" class="workflow-section" data-bg="#f5f3ee">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Simple Flow</div>
+          <h2 class="section-title" data-split="words">Three steps to <span class="serif-italic">create</span>.</h2>
+        </div>
+      </div>
+
+      <div class="stack-container">
+        <article class="stack-card stack-card-1">
+          <div>
+            <div class="stack-num">01 / Sign in once</div>
+            <h3>Unlock 200 free credits with Gmail.</h3>
+            <p>Every account starts with 200 credits automatically. Need more? Enter an official promo code from the Rival OG Instagram page or YouTube channel.</p>
+            <button type="button" class="btn btn-secondary btn-sm open-auth-trigger">Sign in with Google</button>
+          </div>
+          <svg viewBox="0 0 320 200" style="width: 100%; height: auto; display: block;" aria-hidden="true">
+            <rect x="16" y="16" width="288" height="168" rx="20" fill="#0f1c1e" stroke="rgba(188,218,212,0.16)" />
+            <circle cx="84" cy="100" r="34" fill="#dce6e3" />
+            <text x="84" y="106" text-anchor="middle" fill="#264841" font-size="22" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">G</text>
+            <rect x="136" y="74" width="136" height="16" rx="8" fill="#dce8e4" opacity="0.85" />
+            <rect x="136" y="102" width="96" height="12" rx="6" fill="#3f635c" opacity="0.55" />
+            <rect x="136" y="126" width="112" height="22" rx="11" fill="#b87d4b" opacity="0.24" />
+            <text x="192" y="141" text-anchor="middle" fill="#ebd0b3" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">+200 Free Credits</text>
+          </svg>
+        </article>
+
+        <article class="stack-card stack-card-2">
+          <div>
+            <div class="stack-num">02 / Pick section &amp; mode</div>
+            <h3>Choose Video or Image, just like Gemini.</h3>
+            <p>Switch cleanly between Video and Image sections, pick Text-to-Video, Image-to-Video, Text-to-Image, or Image-to-Image, and select your preferred model from the picker.</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-scroll-studio>Open Model Picker</button>
+          </div>
+          <svg viewBox="0 0 320 200" style="width: 100%; height: auto; display: block;" aria-hidden="true">
+            <rect x="16" y="16" width="288" height="168" rx="20" fill="#0f1c1e" stroke="rgba(188,218,212,0.16)" />
+            <rect x="44" y="42" width="108" height="34" rx="17" fill="#182120" />
+            <text x="98" y="63" text-anchor="middle" fill="#f5f3ee" font-size="12" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Video</text>
+            <rect x="164" y="42" width="108" height="34" rx="17" fill="#1d3033" />
+            <text x="218" y="63" text-anchor="middle" fill="#9db5b0" font-size="12" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Image</text>
+            <rect x="44" y="96" width="228" height="60" rx="14" fill="#152528" stroke="rgba(127,179,168,0.32)" />
+            <text x="62" y="122" fill="#eef2ee" font-size="12" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">Wan 2.2 14B Fast</text>
+            <text x="62" y="140" fill="#9db5b0" font-size="11" font-family="Plus Jakarta Sans, sans-serif">30 Credits • Apache 2.0 • ZeroGPU</text>
+          </svg>
+        </article>
+
+        <article class="stack-card stack-card-3">
+          <div>
+            <div class="stack-num">03 / Prompt &amp; render</div>
+            <h3>Write your idea and generate immediately.</h3>
+            <p>Enter your prompt, optionally attach a reference image for I2V or I2I, and click Generate. Your selected ZeroGPU model launches right inside the studio.</p>
+            <button type="button" class="btn btn-generate magnetic" data-scroll-studio>
+              Let's Generate Now
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            </button>
+          </div>
+          <svg viewBox="0 0 320 200" style="width: 100%; height: auto; display: block;" aria-hidden="true">
+            <rect x="16" y="16" width="288" height="168" rx="20" fill="#1c2827" stroke="rgba(243,240,232,0.16)" />
+            <path d="M40,145 Q110,65 170,115 T280,68" fill="none" stroke="#9ec4ba" stroke-width="4" stroke-linecap="round" />
+            <circle cx="280" cy="68" r="8" fill="#d8b08c" />
+            <rect x="42" y="148" width="236" height="18" rx="9" fill="rgba(243,240,232,0.1)" />
+            <rect x="42" y="148" width="164" height="18" rx="9" fill="#4e7a71" />
+          </svg>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. THE INTERACTIVE GENERATOR STUDIO -->
+  <section id="studio" class="studio-section" data-bg="#151e1d">
+    <div class="container">
+      <div class="section-head" style="margin-bottom: 32px;">
+        <div>
+          <div class="eyebrow" style="color: #9ebdb6;">Rogaistudio Workspace</div>
+          <h2 class="section-title" style="color: var(--ink-light);" data-split="words">
+            Prompt, pick, <span class="serif-italic" style="color: #d8b08c;">generate</span>.
+          </h2>
+        </div>
+        <p class="section-desc" style="color: var(--ink-light-muted);">
+          Chat with live internet research & book-page scanning (free unlimited), or switch to Video and Image generation in one workspace.
+        </p>
+      </div>
+
+      <div class="studio-shell">
+        <!-- Top Bar: Video / Image Sections + Account & Credits -->
+        <div class="studio-topbar">
+          <div class="section-switcher" role="tablist" aria-label="Generation section">
+            <button id="tabChat" type="button" role="tab" aria-selected="true" class="switch-tab active" data-section="chat">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Chat
+            </button>
+            <button id="tabVideo" type="button" role="tab" aria-selected="false" class="switch-tab" data-section="video">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              Video
+            </button>
+            <button id="tabImage" type="button" role="tab" aria-selected="false" class="switch-tab" data-section="image">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Image
+            </button>
+          </div>
+
+          <div class="studio-account-bar">
+            <button id="studioCreditsBtn" type="button" class="studio-chip">
+              <span class="credit-dot"></span>
+              <span id="studioCreditsLabel">0 Credits</span>
+              <span style="color: #d8b08c; font-weight: 600;">+ Promo</span>
+            </button>
+            <button id="openCustomSpaceBtn" type="button" class="studio-chip">
+              <span>+ Add Any Space</span>
+            </button>
+            <button id="studioAuthBtn" type="button" class="studio-chip">
+              <span id="studioAuthLabel">Sign in with Google</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat AI Workspace (Free Unlimited • Live Internet Research • Camera & Photo Scanner) -->
+        <div id="chatStudioBody" class="chat-studio-body">
+          <div class="chat-topbar-row">
+            <div class="chat-model-pills" role="group" aria-label="Select ROG Chat AI Model">
+              <button type="button" class="chat-model-pill active" data-chat-model="rog-flash-1.1" aria-pressed="true">
+                <strong>⚡ ROG Flash 1.1</strong>
+                <span>Fast • Quick Web Search • Free</span>
+              </button>
+              <button type="button" class="chat-model-pill" data-chat-model="rog-hydrogen" aria-pressed="false">
+                <strong>🧪 ROG Hydrogen</strong>
+                <span>Balanced • Multi-Site Reader • Free</span>
+              </button>
+              <button type="button" class="chat-model-pill" data-chat-model="rog-argon" aria-pressed="false">
+                <strong>🔬 ROG Argon</strong>
+                <span>Deep Research &amp; Reasoning • Free</span>
+              </button>
+            </div>
+            <div class="chat-tools-row">
+              <button id="chatWebSearchToggle" type="button" class="chat-toggle-chip active">🌐 Web Search: ON</button>
+              <button id="chatNewBtn" type="button" class="chat-toggle-chip">+ New Chat</button>
+              <a href="/ROGai.apk" download="ROGai.apk" class="chat-toggle-chip" style="text-decoration:none;border-color:rgba(217,179,140,0.45);color:#f3dfc8;">📱 Get App</a>
+            </div>
+          </div>
+
+          <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div id="chatEmptyState" class="chat-empty-state">
+              <h3>Ask ROG AI anything — live web research &amp; photo scanning</h3>
+              <p>Choose <strong>ROG Flash 1.1</strong> for instant answers, <strong>ROG Hydrogen</strong> for balanced multi-site research &amp; code, or <strong>ROG Argon</strong> for deep cross-verified research. Upload or scan a book page with the camera to solve questions step-by-step.</p>
+              <div class="chat-starters-grid">
+                <button type="button" class="chat-starter-btn" data-prompt="Research the latest breakthroughs in solid-state EV batteries and compare the leading companies with sources.">Research latest solid-state EV battery breakthroughs</button>
+                <button type="button" class="chat-starter-btn" data-prompt="Write a clean, responsive HTML, CSS, and JavaScript Pomodoro study timer with dark mode.">Build a responsive Pomodoro study timer in HTML/JS</button>
+                <button type="button" class="chat-starter-btn" data-prompt="Explain Newton's three laws of motion with simple everyday examples and exam-ready formulas.">Explain Newton's three laws with exam formulas</button>
+                <button type="button" class="chat-starter-btn" data-prompt="Compare Python and JavaScript for building modern web APIs, including pros, cons, and performance.">Compare Python vs JavaScript for web APIs</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="chatImagePreviewWrap" class="chat-image-preview-wrap">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img id="chatImageThumb" alt="Scanned photo preview" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.2);" />
+              <div>
+                <div id="chatImageName" style="font-size:0.82rem;font-weight:600;color:#f5f3ee;">Photo ready</div>
+                <div style="font-size:0.72rem;color:#9ebdb6;">ROG Vision will scan text/questions from this photo &amp; answer</div>
+              </div>
+            </div>
+            <button id="chatRemoveImageBtn" type="button" class="chat-toggle-chip">Remove ×</button>
+          </div>
+
+          <div class="chat-composer">
+            <textarea id="chatInput" class="chat-input" rows="2" placeholder="Ask anything, paste code, or snap a photo of a book page / question..."></textarea>
+            <div class="chat-composer-bar">
+              <div class="chat-attach-actions">
+                <label for="chatPhotoInput" class="chat-toggle-chip" style="cursor:pointer;">🖼️ Upload Photo</label>
+                <input id="chatPhotoInput" type="file" accept="image/*" style="display:none;" />
+                <button id="chatCameraBtn" type="button" class="chat-toggle-chip">📷 Scan with Camera</button>
+                <input id="chatCameraFallbackInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+              </div>
+              <button id="chatSendBtn" type="button" class="btn-generate" style="padding:9px 18px;">
+                <span>Send</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mediaStudioBody" class="studio-body" style="display:none;">
+          <!-- Mode Pills + Gemini-Style Model Selector -->
+          <div class="studio-controls-row">
+            <div id="modePills" class="mode-pills" role="group" aria-label="Generation mode"></div>
+
+            <div class="model-picker-wrap">
+              <button id="modelPickerBtn" type="button" class="model-picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="selectedModelName">Wan 2.2 14B Fast</span>
+                <span id="selectedModelCost" class="model-cost-tag">30 credits</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div id="modelDropdown" class="model-dropdown" role="listbox" aria-label="Select AI model"></div>
+            </div>
+          </div>
+
+          <!-- Optional Reference Image Upload (visible in Image-to-Video & Image-to-Image) -->
+          <div id="refUploadBox" class="ref-upload-box">
+            <div class="ref-preview-wrap">
+              <img id="refThumb" class="ref-thumb" alt="Uploaded reference preview" />
+              <div>
+                <div id="refFileName" style="font-size: 0.86rem; font-weight: 600; color: var(--ink-light);">Reference image for Image-to-Video / Image-to-Image</div>
+                <div style="font-size: 0.76rem; color: var(--ink-light-muted);">PNG, JPEG, or WebP only (max 10 MB; SVG/active content blocked). Sent directly to the selected external AI provider for processing.</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <label for="refFileInput" class="studio-chip" style="cursor: pointer;">Choose Image</label>
+              <input id="refFileInput" type="file" accept="image/*" style="display: none;" />
+              <button id="clearRefBtn" type="button" class="studio-chip" style="display: none;">Remove</button>
+            </div>
+          </div>
+
+          <!-- Prompt Box -->
+          <div class="prompt-composer">
+            <textarea id="promptInput" class="prompt-textarea" placeholder="Describe the scene, camera movement, lighting, or edit you want to generate..."></textarea>
+            <div class="prompt-toolbar">
+              <div id="presetChips" class="preset-chips"></div>
+              <button id="generateBtn" type="button" class="btn-generate">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/></svg>
+                <span id="generateBtnText">Generate • 30 credits</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Output / Live Generator Stage -->
+          <div class="output-stage">
+            <div class="output-stage-header">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="statusDot" style="width: 8px; height: 8px; border-radius: 50%; background: #6f827e;"></span>
+                <span id="outputStageTitle">Output appears right here—one prompt box, one Generate button</span>
+              </div>
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <button id="copyActivePromptBtn" type="button" class="studio-chip" style="padding: 5px 10px; font-size: 0.74rem; display: none;">Copy Prompt</button>
+                <a id="openSpaceDirectLink" href="https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster" target="_blank" rel="noopener noreferrer" class="studio-chip" style="padding: 5px 10px; font-size: 0.74rem;">Open Space ↗</a>
+              </div>
+            </div>
+
+            <div id="outputLockedState" class="output-locked-state">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#8eb3aa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <h4 id="lockedHeading">Sign in with Google to start generating</h4>
+              <p id="lockedSubtext">New Gmail accounts get 200 free credits immediately. Enter your prompt once above and press Generate—your image or video renders right here.</p>
+              <button type="button" class="btn btn-generate open-auth-trigger" id="lockedAuthBtn">Sign in with Google (200 Free Credits)</button>
+            </div>
+
+            <div id="liveFrameWrap" class="live-frame-wrap">
+              <div class="live-prompt-banner">
+                <span id="livePromptSummary" style="color: #e6efec;">Generating directly from your single prompt box...</span>
+                <a id="downloadResultBtn" href="#studio" download="rogaistudio-output" class="studio-chip" style="padding: 5px 12px; font-size: 0.74rem; display: none; background: rgba(127,179,168,0.22); color: #eef2ee;">Download Output ↓</a>
+              </div>
+              <div id="resultCanvas" class="result-canvas"></div>
+            </div>
+          </div>
+
+          <!-- Recent Generation Log -->
+          <div id="sessionHistory" class="session-history">
+            <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-light-muted);">Recent Runs This Account</div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Testimonials -->
+  <section class="testimonials-section" data-bg="#f5f3ee">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Creator Notes</div>
+          <h2 class="section-title" data-split="words">Calm tools make <span class="serif-italic">better</span> work.</h2>
+        </div>
+      </div>
+
+      <div class="testimonials-grid">
+        <blockquote class="quote-card">
+          <p class="quote-text">“Switching from Qwen-Image to Wan 2.2 in the same workspace saves me five tabs every afternoon.”</p>
+          <footer class="quote-author"><strong>Aarav M.</strong>Short-Form Video Creator</footer>
+        </blockquote>
+        <blockquote class="quote-card">
+          <p class="quote-text">“The credit tiers make sense. I draft fast thumbnails at 5 credits on FLUX.1 Schnell, then finish scenes on Wan.”</p>
+          <footer class="quote-author"><strong>Meera S.</strong>Independent Art Director</footer>
+        </blockquote>
+        <blockquote class="quote-card">
+          <p class="quote-text">“Clean, fast, zero clutter. Grabbing a promo code from Rival OG's YouTube kept my whole weekend project running.”</p>
+          <footer class="quote-author"><strong>Rohan K.</strong>Motion Designer</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="faq-section" data-bg="#f5f3ee">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Questions</div>
+          <h2 class="section-title" data-split="words">Everything you <span class="serif-italic">need</span> to know.</h2>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-btn"><span>How do free credits work on Rogaistudio?</span><span class="faq-plus">+</span></button>
+          <div class="faq-panel">Every new user who signs in with Google receives 200 free starter credits once per Google identity. Cloudflare Workers AI edge models cost 4 credits, ZeroGPU image models cost 5–18 credits, and video models cost 15–35 credits.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn"><span>Where do I get promo codes for more credits?</span><span class="faq-plus">+</span></button>
+          <div class="faq-panel">Official promo codes are shared on the Rival OG Instagram page and the Rival OG YouTube channel. Each promo code can only be redeemed once per Gmail account — to add more credits later, enter a new promo code when Rival OG drops one.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn"><span>Can I generate without signing in?</span><span class="faq-plus">+</span></button>
+          <div class="faq-panel">No. Signing in with Google / Gmail is required before any video or image generation starts so your 200 starter credits and promo redemptions stay tied securely to your account.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn"><span>Do I need to install Wan or Qwen on my device?</span><span class="faq-plus">+</span></button>
+          <div class="faq-panel">Nothing to install. Rogaistudio runs in your browser and connects directly to remote open-source ZeroGPU engines for Text-to-Video, Image-to-Video, Text-to-Image, and Image-to-Image workflows.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Closing CTA + Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-cta">
+        <h2>Ready to turn a quiet idea into <span class="serif-italic" style="color: #d8b08c;">motion</span>?</h2>
+        <button type="button" class="btn btn-generate magnetic" data-scroll-studio>
+          Let's Generate
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+
+      <div class="footer-meta">
+        <div>&copy; <span id="yearSpan">2026</span> rivalogaistudio (Rogaistudio). Open-source AI creative studio.</div>
+        <div class="footer-links">
+          <a href="#models">Models</a>
+          <a href="#studio">Studio</a>
+          <a href="/terms.html">Terms of Service</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/licenses.html">Models &amp; Licenses</a>
+          <a href="/contact.html">Contact</a>
+          <button type="button" id="footerPromoBtn" style="color: inherit; font-size: inherit;">Promo Codes</button>
+        </div>
+      </div>
+
+      <div class="watermark-wrap">
+        <div id="footerWatermark" class="footer-watermark">ROGAISTUDIO</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Official Google Sign-In with Terms & Privacy Acceptance Gate -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Close sign in dialog">&times;</button>
+      <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sage); margin-bottom: 10px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-1 2.3-2.1 3v2.5h3.4c2-1.8 3-4.5 3-7.3z" fill="#4285F4"/><path d="M12 22c2.8 0 5.1-.9 6.8-2.5l-3.4-2.5c-.9.6-2.1 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.8v2.6C4.5 19.8 8 22 12 22z" fill="#34A853"/><path d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H2.8C2.1 9 1.7 10.5 1.7 12s.4 3 1.1 4.4l3.5-2.6z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.9.5 4 1.5l3-3C17.1 2.8 14.8 2 12 2 8 2 4.5 4.2 2.8 7.6l3.5 2.6C7.1 7.8 9.4 6 12 6z" fill="#EA4335"/></svg>
+        Verified Google Sign-In
+      </div>
+      <h3 id="authModalTitle">Sign in with Google</h3>
+      <p class="modal-sub">Use your real Google account to sign in securely. First-time accounts receive <strong>200 free starter credits</strong> once per Google identity. We never ask for your Google password.</p>
+
+      <form id="authForm">
+        <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.82rem;color:var(--ink-muted);margin-bottom:14px;cursor:pointer;line-height:1.45;">
+          <input id="acceptTermsCheckbox" type="checkbox" required style="margin-top:3px;width:16px;height:16px;accent-color:#7fb3a8;" />
+          <span>I have read and agree to the <a href="/terms.html" target="_blank" rel="noopener noreferrer" style="color:#7fb3a8;text-decoration:underline;">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style="color:#7fb3a8;text-decoration:underline;">Privacy Policy</a>, and understand that selected prompts and uploaded images are processed by third-party AI providers.</span>
+        </label>
+        <div id="authFormMsg" class="form-msg"></div>
+        <button id="googleOAuthBtn" type="submit" class="btn btn-primary" style="width: 100%;">Continue with Google Account</button>
+      </form>
+      <p style="font-size:0.74rem;color:var(--ink-muted);margin-top:12px;text-align:center;">
+        Minimal scopes requested: openid, email, profile. Persistent HttpOnly session cookie.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal 2: Credits & Promo Code Redemption -->
+  <div id="creditsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="creditsModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal="creditsModal" aria-label="Close credits dialog">&times;</button>
+      <h3 id="creditsModalTitle">Your Credits &amp; Promo Codes</h3>
+      <p id="creditsAccountLine" class="modal-sub">Sign in with Gmail to view your balance and redeem promo codes.</p>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: #0e191b; border: 1px solid var(--border-light); margin-bottom: 16px;">
+        <div>
+          <div style="font-size: 0.74rem; color: var(--ink-muted);">Available Balance</div>
+          <div id="modalCreditBalance" style="font-size: 1.6rem; font-weight: 700; color: var(--sage);">0 Credits</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button id="signOutBtn" type="button" class="btn btn-secondary btn-sm" style="display: none;">Sign out</button><button id="signOutAllBtn" type="button" class="btn btn-secondary btn-sm" style="display: none;">Sign out all</button></div>
+      </div>
+
+      <div class="promo-callout">
+        <strong>Where to find promo codes:</strong> Promo codes are shared exclusively on the <strong>Rival OG Instagram page</strong> and the <strong>Rival OG YouTube channel</strong>. Each promo code works only once per Gmail account — use a new code for additional credits.
+      </div>
+
+      <form id="promoForm">
+        <label for="promoInput" class="field-label">Enter Promo Code</label>
+        <input id="promoInput" type="text" required placeholder="Enter promo code from Rival OG" class="field-input" autocomplete="off" />
+        <div id="promoFormMsg" class="form-msg"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Redeem Promo Code</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Any Public Hugging Face Space -->
+  <div id="customSpaceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customSpaceTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal="customSpaceModal" aria-label="Close add space dialog">&times;</button>
+      <h3 id="customSpaceTitle">Add Any Open-Source Space</h3>
+      <p class="modal-sub">Paste a canonical Hugging Face Space ID (<strong>owner/space-name</strong>). Saved privately to your account only. Third-party Spaces run on Hugging Face under their own terms and privacy policies.</p>
+      <form id="customSpaceForm">
+        <label for="csName" class="field-label">Model Name</label>
+        <input id="csName" type="text" required placeholder="e.g., My Favorite Open Model" class="field-input" />
+        <label for="csSpace" class="field-label">Hugging Face Space ID or URL</label>
+        <input id="csSpace" type="text" required placeholder="owner/space-name or https://huggingface.co/spaces/..." class="field-input" />
+        <label for="csMode" class="field-label">Category &amp; Mode</label>
+        <select id="csMode" class="field-input">
+          <option value="t2i">Image — Text to Image (8 credits)</option>
+          <option value="i2i">Image — Image to Image (12 credits)</option>
+          <option value="t2v">Video — Text to Video (20 credits)</option>
+          <option value="i2v">Video — Image to Video (20 credits)</option>
+        </select>
+        <div id="csFormMsg" class="form-msg"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Add Model to Studio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Owner-Only Administration Panel (Server-Verified) -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card" style="max-width:620px;max-height:88vh;overflow-y:auto;">
+      <button type="button" class="modal-close" data-close-modal="adminModal" aria-label="Close admin panel">&times;</button>
+      <h3 id="adminModalTitle">Owner Administration</h3>
+      <p class="modal-sub">Server-verified single-owner dashboard. All administrative actions are recorded in the append-only audit log.</p>
+      <div id="adminStatsGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;"></div>
+
+<form id="adminCreatePromoForm" style="padding:16px;border-radius:14px;background:#0e191b;border:1px solid var(--border-light);margin-bottom:16px;">
+        <div style="font-size:0.86rem;font-weight:700;margin-bottom:10px;color:#d9b38c;">Create Promotional Code</div>
+        <label for="adminCampaignInput" class="field-label">Campaign Name (optional)</label>
+        <input id="adminCampaignInput" type="text" placeholder="e.g., Rival OG YouTube Drop" class="field-input" maxlength="80" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="adminCreditsInput" class="field-label">Credit Amount</label>
+            <input id="adminCreditsInput" type="number" min="1" max="100000" value="500" required class="field-input" />
+          </div>
+          <div>
+            <label for="adminMaxRedeemInput" class="field-label">Max Redemptions</label>
+            <input id="adminMaxRedeemInput" type="number" min="1" max="1000000" value="100" required class="field-input" />
+          </div>
+        </div>
+        <label for="adminExpiryInput" class="field-label">Expiry Date (optional)</label>
+        <input id="adminExpiryInput" type="datetime-local" class="field-input" />
+        <div id="adminPromoMsg" class="form-msg"></div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Generate Secure Promo Code</button>
+      </form>
+
+      <div id="newPromoReveal" style="display:none;padding:14px;border-radius:12px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.3);margin-bottom:16px;">
+        <div style="font-size:0.76rem;color:#a7f3d0;margin-bottom:4px;">Copy this code now (only its SHA-256 hash is stored):</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <code id="newPromoCodeText" style="font-size:1.05rem;font-weight:700;color:#fff;"></code>
+          <button id="copyNewPromoBtn" type="button" class="btn btn-secondary btn-sm">Copy</button>
+        </div>
+      </div>
+
+      <div style="font-size:0.8rem;font-weight:700;color:var(--ink-muted);margin-bottom:8px;">Active &amp; Inactive Promos</div>
+      <div id="adminPromosList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal 5: Live Camera Book & Question Scanner -->
+  <div id="cameraModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+    <div class="modal-card" style="max-width:560px;">
+      <button id="cameraCloseBtn" type="button" class="modal-close" aria-label="Close camera">&times;</button>
+      <h3 id="cameraModalTitle">Scan Book Page or Question</h3>
+      <p id="cameraStatusMsg" class="modal-sub">Point your camera at a printed or handwritten question and click Capture Photo.</p>
+      <video id="cameraVideo" autoplay playsinline muted style="width:100%;max-height:340px;border-radius:14px;background:#040708;object-fit:cover;margin-bottom:14px;"></video>
+      <button id="cameraCaptureBtn" type="button" class="btn btn-primary" style="width:100%;">Capture Photo &amp; Scan</button>
+    </div>
+  </div>
+
+  <script src="/chat.js" defer></script>
+  <script src="/rog-video-engine.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

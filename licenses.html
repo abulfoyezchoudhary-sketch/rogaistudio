@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Third-Party Models &amp; Licenses — Rogaistudio</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f1a1c; color: #eef2ee; line-height: 1.6; }
+    main { max-width: 1080px; margin: 0 auto; padding: 48px 20px 80px; }
+    a { color: #7fb3a8; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(188,218,212,0.14); }
+    th { color: #d9b38c; }
+    input { width: min(360px, 100%); padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(188,218,212,0.22); background: #142224; color: #eef2ee; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/">&larr; Back to Rogaistudio</a></p>
+    <h1>Third-Party Models &amp; Licenses</h1>
+    <p>Rogaistudio does not own any third-party AI model listed below. Each model is governed by its original creator's license and provider terms. Always verify attribution and commercial-use permissions on the linked source repository before commercial use.</p>
+    <input id="licSearch" type="search" placeholder="Filter by model, creator, or license..." />
+    <table>
+      <thead><tr><th>Model</th><th>Creator / Source</th><th>Provider</th><th>Mode</th><th>License</th><th>Credits</th></tr></thead>
+      <tbody id="licBody"><tr><td colspan="6">Loading authoritative catalog from /api/models...</td></tr></tbody>
+    </table>
+  </main>
+  <script src="/licenses.js" defer></script>
+</body>
+</html>
